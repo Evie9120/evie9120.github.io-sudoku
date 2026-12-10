@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Sudoku Zen</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -16,51 +16,88 @@
     <div class="grid-bg" aria-hidden="true"></div>
 
     <div class="start-panel">
-      <div class="logo-block">
-        <span class="logo-kanji">数独</span>
-        <div class="logo-text-wrap">
-          <h1 class="logo-title">Sudoku Zen</h1>
-          <p class="logo-tagline">Fill the grid. Clear your mind.</p>
+      <div class="start-intro">
+        <div class="logo-block">
+          <span class="logo-kanji" aria-hidden="true">数独</span>
+          <div class="logo-text-wrap">
+            <h1 class="logo-title">Sudoku Zen</h1>
+            <p class="logo-tagline">Fill the grid. Clear your mind.</p>
+          </div>
         </div>
-      </div>
-
-      <div class="mini-grid-demo" aria-hidden="true">
-        <div class="mgd-inner" id="mini-demo"></div>
-      </div>
-
-      <div class="diff-section">
-        <p class="section-label">SELECT DIFFICULTY</p>
-        <div class="diff-tabs">
-          <button class="diff-tab active" data-diff="easy">
-            <span class="diff-name">Easy</span>
-            <span class="diff-desc">36 clues</span>
-          </button>
-          <button class="diff-tab" data-diff="medium">
-            <span class="diff-name">Medium</span>
-            <span class="diff-desc">28 clues</span>
-          </button>
-          <button class="diff-tab" data-diff="hard">
-            <span class="diff-name">Hard</span>
-            <span class="diff-desc">22 clues</span>
-          </button>
+        <div class="mini-grid-demo" aria-hidden="true">
+          <div class="mgd-inner" id="mini-demo"></div>
         </div>
+        <p class="rules-strip">Fill the empty squares with digits from 1 to 9. Each row, column, and 3×3 box must contain every digit exactly once.</p>
       </div>
 
-      <div class="rules-strip">
-        <div class="rule"><span class="rule-num">1</span>Fill every row with 1–9, no repeats</div>
-        <div class="rule"><span class="rule-num">2</span>Fill every column with 1–9, no repeats</div>
-        <div class="rule"><span class="rule-num">3</span>Fill every 3×3 box with 1–9, no repeats</div>
-      </div>
+      <div class="start-setup">
+        <div class="diff-section">
+          <p class="section-label">Difficulty</p>
+          <div class="diff-tabs">
+            <button class="diff-tab active" data-diff="easy" aria-pressed="true">
+              <span class="diff-name">Easy</span>
+            </button>
+            <button class="diff-tab" data-diff="medium" aria-pressed="false">
+              <span class="diff-name">Medium</span>
+            </button>
+            <button class="diff-tab" data-diff="hard" aria-pressed="false">
+              <span class="diff-name">Hard</span>
+            </button>
+          </div>
+        </div>
 
-      <div class="start-actions">
-        <button id="btn-start" class="btn-start-game">
-          Begin Puzzle
-          <svg class="btn-arrow-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </button>
-        <button id="btn-sound-start" class="btn-sound-pill">🔊 Sound On</button>
+        <div class="start-actions">
+          <div class="settings mode-setting">
+            <label>Mode <select id="mode"><option value="classic">Classic</option><option value="zen">Zen</option></select></label>
+          </div>
+          <button id="btn-continue" class="btn-start-game" hidden>Continue Game</button>
+          <button id="btn-start" class="btn-start-game">
+            Begin Puzzle
+            <svg class="btn-arrow-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <div class="menu-actions">
+            <button id="btn-daily" class="btn-ghost">Daily Puzzle</button>
+            <button id="btn-practice" class="btn-ghost">Practice</button>
+            <button id="btn-setting" class="btn-ghost">Setting</button>
+            <button id="btn-sound-start" class="btn-sound-pill">🔊 Sound On</button>
+          </div>
+          <p id="menu-status" class="game-message" role="status"></p>
+        </div>
       </div>
     </div>
   </div>
+
+  <section id="screen-setting" class="screen" aria-labelledby="setting-title" inert>
+    <div class="setting-panel">
+      <header class="setting-header">
+        <button id="btn-setting-back" class="hdr-btn" aria-label="Back to main menu">←</button>
+        <h1 id="setting-title" tabindex="-1">Setting</h1>
+      </header>
+      <div class="setting-preferences settings">
+        <label>Theme <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+        <div id="feedback-setting">
+          <label for="feedback">Mistake feedback in Zen mode</label>
+          <select id="feedback" aria-describedby="feedback-help">
+            <option value="manual">When I check the board</option>
+            <option value="instant">As I enter numbers</option>
+          </select>
+          <p id="feedback-help">
+            <span class="feedback-manual">Your entries stay on the board. Tap Check Board to highlight mistakes.</span>
+            <span class="feedback-instant">Wrong numbers flash briefly. The board keeps your previous entry.</span>
+          </p>
+        </div>
+      </div>
+      <details class="setting-section">
+        <summary>Stats</summary>
+        <div id="setting-stats"></div>
+        <p>Completion rate uses finished games. Practice is excluded.</p>
+      </details>
+      <details class="setting-section">
+        <summary>Archive</summary>
+        <div id="setting-archive"></div>
+      </details>
+    </div>
+  </section>
 
   <!-- ══════════════ GAME SCREEN ══════════════ -->
   <div id="screen-game" class="screen">
@@ -92,7 +129,7 @@
 
     <main class="game-main">
       <div class="board-wrap">
-        <div id="sudoku-board" class="sudoku-board"></div>
+        <div id="sudoku-board" class="sudoku-board" role="group" aria-label="Sudoku board"></div>
       </div>
 
       <div class="controls-wrap">
@@ -105,7 +142,7 @@
             <span class="tool-icon">⌫</span>
             <span class="tool-label">Erase</span>
           </button>
-          <button class="tool-btn" id="btn-hint-game" title="Reveal one cell">
+          <button class="tool-btn" id="btn-hint-game" title="Show a solving hint">
             <span class="tool-icon">💡</span>
             <span class="tool-label">Hint <span id="hint-count">(3)</span></span>
           </button>
@@ -114,6 +151,13 @@
             <span class="tool-label">Undo</span>
           </button>
         </div>
+        <div class="menu-actions game-actions">
+          <button class="btn-ghost" id="btn-check" hidden>Check Board</button>
+          <button class="btn-ghost" id="btn-explain" hidden>Explain</button>
+          <button class="btn-ghost" id="btn-reveal" hidden>Reveal Cell</button>
+          <button class="btn-ghost" id="btn-practice-hint" hidden>Practice this technique</button>
+        </div>
+        <p id="game-status" class="game-message" role="status"></p>
 
         <div class="numpad" id="numpad">
           <button class="num-btn" data-num="1">1</button>
@@ -173,6 +217,7 @@
       <div id="end-msg" class="end-msg"></div>
 
       <div class="end-actions">
+        <button id="btn-share" class="btn-ghost" hidden>Copy Daily Result</button>
         <button id="btn-new-puzzle" class="btn-start-game">New Puzzle</button>
         <button id="btn-menu-end"   class="btn-ghost">Main Menu</button>
       </div>
@@ -180,6 +225,11 @@
     <div id="ink-splash" class="ink-splash"></div>
   </div>
 
+  <dialog id="menu-dialog">
+    <form method="dialog"><button class="btn-ghost">Close</button></form>
+    <h2 id="dialog-title"></h2>
+    <div id="dialog-content"></div>
+  </dialog>
   <script src="sudoku.js"></script>
 </body>
 </html>
