@@ -500,8 +500,8 @@ function renderBoard() {
   updateProgress();
   updateNumpadExhaustion();
   E.hdrMistakes.textContent = G.mode === "classic" ? `${G.mistakes} / ${MAX_MISTAKES}` : G.mistakes;
-  E.btnNotes.classList.toggle("active-tool", G.noteMode);
-  E.btnNotes.setAttribute("aria-pressed", G.noteMode);
+  E.btnNotes.classList.toggle("active-tool", G.noteMode && !highlightMode);
+  E.btnNotes.setAttribute("aria-pressed", G.noteMode && !highlightMode);
   E.btnUndo.disabled = !G.history.length;
   E.hintCount.textContent = G.mode === "classic" ? `(${MAX_HINTS - G.hintsUsed})` : "";
   E.btnHintG.disabled = Boolean(hint) || (G.mode === "classic" && G.hintsUsed >= MAX_HINTS);
@@ -539,10 +539,9 @@ function renderCell(row, col) {
                (Math.floor(row/3)===Math.floor(sr/3) && Math.floor(col/3)===Math.floor(sc/3))) {
       el.classList.add("highlight");
     }
-    // Same number highlight
-    const selVal = G.board[sr][sc];
-    if (selVal && val === selVal) el.classList.add("same-num");
   }
+  const match = highlightMode ? highlightedDigit : G.board[sel.row][sel.col];
+  if (match && val === match) el.classList.add("same-num");
 
   if (hint?.area.includes(index)) el.classList.add("hint-area");
   if ((hint?.explained || hint?.practice) && hint.index === index) el.classList.add("hint-target");
@@ -567,6 +566,7 @@ function renderCell(row, col) {
       const nd = document.createElement("span");
       nd.className = "note-digit";
       nd.textContent = notes.has(n) ? n : "";
+      if (n === match && notes.has(n)) nd.classList.add("note-match");
       ng.appendChild(nd);
     }
     el.appendChild(ng);
@@ -685,6 +685,8 @@ let startedAt;
 let selectedDiff = "easy";
 let hint;
 let marked = [];
+let highlightMode = false;
+let highlightedDigit = 0;
 let flash;
 let returnSave;
 let data = { saves: {}, attempts: [], settings: {} };
@@ -772,6 +774,9 @@ function puzzleFor(diff, random = Math.random) {
 
 function openGame(game) {
   G = game;
+  highlightMode = false;
+  highlightedDigit = 0;
+  renderHighlightControls();
   paused = false;
   hint = null;
   marked = [];
@@ -880,6 +885,12 @@ function showError(row, col, num) {
 
 function onNumInput(num) {
   if (!canPlay()) return;
+  if (highlightMode) {
+    highlightedDigit = highlightedDigit === num ? 0 : num;
+    renderHighlightControls();
+    highlightAll();
+    return;
+  }
   const { row, col } = G.selected;
   if (G.given[row][col]) return;
   if (G.noteMode) {
@@ -1015,9 +1026,37 @@ E.btnErase.addEventListener("click", erase);
 E.btnUndo.addEventListener("click", undo);
 E.btnNotes.addEventListener("click", () => {
   if (!canPlay()) return;
-  G.noteMode = !G.noteMode;
+  if (highlightMode) {
+    toggleHighlight();
+    G.noteMode = true;
+  } else G.noteMode = !G.noteMode;
   refresh();
 });
+
+function renderHighlightControls() {
+  const toggle = byId("btn-highlight");
+  toggle.classList.toggle("active-tool", highlightMode);
+  toggle.setAttribute("aria-pressed", highlightMode);
+  for (const button of E.numpad.querySelectorAll(".num-btn")) {
+    if (highlightMode) {
+      button.setAttribute("aria-label", `Highlight ${button.dataset.num}`);
+      button.setAttribute("aria-pressed", Number(button.dataset.num) === highlightedDigit);
+    } else {
+      button.removeAttribute("aria-label");
+      button.removeAttribute("aria-pressed");
+    }
+  }
+}
+
+function toggleHighlight() {
+  if (!canPlay()) return;
+  highlightMode = !highlightMode;
+  highlightedDigit = 0;
+  renderHighlightControls();
+  renderBoard();
+}
+
+byId("btn-highlight").addEventListener("click", toggleHighlight);
 E.numpad.querySelectorAll(".num-btn").forEach(button => {
   button.addEventListener("click", () => onNumInput(Number(button.dataset.num)));
 });
@@ -1032,6 +1071,7 @@ document.addEventListener("keydown", event => {
   if (/^[1-9]$/.test(key)) onNumInput(Number(key));
   else if (["0", "backspace", "delete"].includes(key)) { event.preventDefault(); erase(); }
   else if (key === "n") E.btnNotes.click();
+  else if (key === "h") toggleHighlight();
   const moves = { arrowup: [-1, 0], arrowdown: [1, 0], arrowleft: [0, -1], arrowright: [0, 1] };
   if (!Object.hasOwn(moves, key)) return;
   event.preventDefault();
